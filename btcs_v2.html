@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTCS — Blockchain Token Credit System · Zimbabwe</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --bg3: #141b24;
+    --bg4: #1c2533;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8edf3;
+    --text2: #7a8a9e;
+    --text3: #4a5568;
+    --cyan: #00d4aa;
+    --cyan2: #00a688;
+    --cyan-dim: rgba(0,212,170,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.12);
+    --red: #ff4757;
+    --red-dim: rgba(255,71,87,0.12);
+    --green: #2ed573;
+    --green-dim: rgba(46,213,115,0.12);
+    --purple: #a29bfe;
+    --purple-dim: rgba(162,155,254,0.12);
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'DM Sans', sans-serif;
+    --r: 6px;
+    --r2: 10px;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+  }
+  .main { flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .logo-block {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-tag {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--cyan); letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  .logo-name {
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--text);
+    line-height: 1.2;
+  }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  .nav { padding: 16px 12px; flex: 1; }
+  .nav-section { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; color: var(--text3); padding: 0 8px; margin: 16px 0 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: var(--r);
+    cursor: pointer; color: var(--text2);
+    font-size: 13px; font-weight: 500;
+    transition: all 0.15s; margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active {
+    background: var(--cyan-dim); color: var(--cyan);
+    border-color: rgba(0,212,170,0.2);
+  }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .sidebar-status {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .status-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); flex-shrink: 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .status-label { font-family: var(--font-mono); font-size: 10px; color: var(--text2); }
+  .status-time { font-family: var(--font-mono); font-size: 9px; color: var(--text3); }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    height: 56px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .page-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .page-sub { font-size: 12px; color: var(--text3); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid;
+  }
+  .badge-cyan { color: var(--cyan); border-color: rgba(0,212,170,0.35); background: var(--cyan-dim); }
+  .badge-amber { color: var(--amber); border-color: rgba(245,166,35,0.35); background: var(--amber-dim); }
+  .badge-red { color: var(--red); border-color: rgba(255,71,87,0.35); background: var(--red-dim); }
+  .badge-blue { color: var(--blue); border-color: rgba(74,158,255,0.35); background: var(--blue-dim); }
+  .badge-green { color: var(--green); border-color: rgba(46,213,115,0.35); background: var(--green-dim); }
+  .badge-purple { color: var(--purple); border-color: rgba(162,155,254,0.35); background: var(--purple-dim); }
+
+  /* ── CONTENT ── */
+  .content { padding: 24px 28px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── GRID ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 20px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 18px 20px;
+  }
+  .card-sm { padding: 14px 16px; }
+
+  .kpi-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 8px; }
+  .kpi-value { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text2); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+  .kpi-up { color: var(--green); }
+  .kpi-down { color: var(--red); }
+
+  /* ── SECTION TITLES ── */
+  .sec-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── CHART WRAPPER ── */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--text3); padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 400; }
+  .data-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg3); color: var(--text); }
+  .mono { font-family: var(--font-mono); }
+
+  /* ── SLIDER ── */
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .slider-label { font-size: 12px; color: var(--text2); min-width: 110px; }
+  .slider-val { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); min-width: 45px; text-align: right; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; height: 3px;
+    background: var(--bg4); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--cyan);
+    cursor: pointer; border: 2px solid var(--bg);
+  }
+
+  /* ── ENTROPY BAR ── */
+  .entropy-bar { height: 6px; border-radius: 3px; background: var(--bg4); margin: 8px 0; overflow: hidden; }
+  .entropy-fill { height: 100%; border-radius: 3px; transition: width 0.5s, background 0.5s; }
+
+  /* ── TOKEN CARD ── */
+  .token-card {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--r2);
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .token-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--cyan);
+  }
+  .token-id { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); margin-bottom: 6px; }
+  .token-asset { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .token-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .token-field { }
+  .token-field-label { font-family: var(--font-mono); font-size: 9px; color: var(--text3); letter-spacing: 0.1em; }
+  .token-field-val { font-size: 13px; color: var(--text2); font-weight: 500; }
+
+  /* ── CREDIT RESULT ── */
+  .credit-result {
+    padding: 20px;
+    border-radius: var(--r2);
+    border: 1px solid;
+    margin-top: 16px;
+    text-align: center;
+  }
+  .credit-result.approved { border-color: rgba(46,213,115,0.4); background: rgba(46,213,115,0.06); }
+  .credit-result.rejected { border-color: rgba(255,71,87,0.4); background: rgba(255,71,87,0.06); }
+  .result-verdict { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .approved .result-verdict { color: var(--green); }
+  .rejected .result-verdict { color: var(--red); }
+  .result-detail { font-size: 12px; color: var(--text2); }
+
+  /* ── MAP PLACEHOLDER ── */
+  .map-canvas {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    position: relative;
+    overflow: hidden;
+    height: 320px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── PIPELINE FLOW ── */
+  .pipeline { display: flex; align-items: center; gap: 0; margin-bottom: 20px; }
+  .pipeline-step {
+    flex: 1; padding: 12px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 500;
+    position: relative;
+  }
+  .pipeline-step:first-child { border-radius: var(--r) 0 0 var(--r); }
+  .pipeline-step:last-child { border-radius: 0 var(--r) var(--r) 0; }
+  .pipeline-step.active-step { background: var(--cyan-dim); border-color: rgba(0,212,170,0.3); color: var(--cyan); }
+  .pipeline-step-label { font-family: var(--font-mono); font-size: 9px; color: var(--text3); letter-spacing: 0.1em; margin-bottom: 3px; }
+
+  /* ── SIGNAL FEED ── */
+  .feed-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11px;
+    animation: feedIn 0.3s ease;
+  }
+  @keyframes feedIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .feed-time { color: var(--text3); min-width: 70px; }
+  .feed-source { color: var(--cyan); min-width: 80px; }
+  .feed-val { flex: 1; color: var(--text2); }
+  .feed-status { min-width: 55px; text-align: right; }
+
+  /* ── BUTTON ── */
+  .btn {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+    padding: 10px 20px; border-radius: var(--r);
+    cursor: pointer; border: 1px solid; transition: all 0.15s;
+    font-weight: 700;
+  }
+  .btn-cyan {
+    background: var(--cyan); color: #000;
+    border-color: var(--cyan);
+  }
+  .btn-cyan:hover { background: var(--cyan2); }
+  .btn-outline {
+    background: transparent; color: var(--cyan);
+    border-color: rgba(0,212,170,0.4);
+  }
+  .btn-outline:hover { background: var(--cyan-dim); }
+  .btn-amber {
+    background: var(--amber); color: #000;
+    border-color: var(--amber);
+  }
+
+  /* ── PROGRESS RING ── */
+  .ring-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .ring-center { position: absolute; text-align: center; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+  /* ── VALIDATION ── */
+  .valid-signal { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r); margin-bottom: 8px; }
+  .valid-ok { background: var(--green-dim); border: 1px solid rgba(46,213,115,0.2); }
+  .valid-fail { background: var(--red-dim); border: 1px solid rgba(255,71,87,0.2); }
+  .valid-warn { background: var(--amber-dim); border: 1px solid rgba(245,166,35,0.2); }
+
+  /* ── DIGITAL TWIN REGION ── */
+  .region-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .region-card:hover { border-color: var(--cyan); }
+  .region-name { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .region-bars { display: flex; flex-direction: column; gap: 5px; }
+  .rbar { display: flex; align-items: center; gap: 8px; }
+  .rbar-label { font-size: 11px; color: var(--text3); min-width: 70px; }
+  .rbar-track { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .rbar-fill { height: 100%; border-radius: 2px; }
+  .rbar-val { font-family: var(--font-mono); font-size: 10px; color: var(--text2); min-width: 35px; text-align: right; }
+
+  /* scroll */
+  .scroll-area { max-height: 340px; overflow-y: auto; }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .blink { animation: blink 1.2s step-end infinite; }
+</style>
+</head>
+<body>
+
+
+<!-- ONBOARDING OVERLAY -->
+<div id="onboarding" style="position:fixed;inset:0;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff;font-family:'DM Sans',sans-serif;">
+  <div style="max-width:560px;text-align:center;padding:40px 36px;background:#0d1117;border:1px solid rgba(0,212,170,0.25);border-radius:14px;">
+    <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.18em;color:#00d4aa;margin-bottom:16px;">ZWE · NATIONAL INTELLIGENCE SYSTEM</div>
+    <h1 style="font-size:30px;margin-bottom:12px;color:#e8edf3;letter-spacing:-0.02em;font-weight:700;">Blockchain Token<br>Credit System</h1>
+    <p style="font-size:13px;color:#7a8a9e;margin-bottom:28px;line-height:1.7;">Enabling farmers and miners across Zimbabwe to access financing using real-world assets — validated, predicted, and tokenised on-chain.</p>
+    <div style="text-align:left;font-size:12px;color:#7a8a9e;line-height:2;margin-bottom:28px;background:#141b24;border-radius:8px;padding:16px 20px;border:1px solid rgba(255,255,255,0.06);">
+      <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.1em;color:#4a5568;margin-bottom:10px;">HOW IT WORKS</div>
+      <div><span style="color:#00d4aa;font-family:'Space Mono',monospace;font-size:10px;">01</span> &nbsp;Capture real-world data from mines &amp; farms</div>
+      <div><span style="color:#00d4aa;font-family:'Space Mono',monospace;font-size:10px;">02</span> &nbsp;Validate data quality using entropy analysis</div>
+      <div><span style="color:#00d4aa;font-family:'Space Mono',monospace;font-size:10px;">03</span> &nbsp;Predict asset value using AI models</div>
+      <div><span style="color:#00d4aa;font-family:'Space Mono',monospace;font-size:10px;">04</span> &nbsp;Convert assets into verified digital tokens</div>
+      <div><span style="color:#00d4aa;font-family:'Space Mono',monospace;font-size:10px;">05</span> &nbsp;Use tokens as collateral to access credit</div>
+    </div>
+    <button onclick="closeOnboarding()" style="padding:12px 32px;background:#00d4aa;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#000;">ENTER SYSTEM</button>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-block">
+      <div class="logo-tag">ZWE · NATIONAL SYSTEM</div>
+      <div class="logo-name">BTCS</div>
+      <div class="logo-sub">Blockchain Token Credit System</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">CORE MODULES</div>
+      <div class="nav-item active" data-section="overview">
+        <div class="nav-dot"></div> Overview
+      </div>
+      <div class="nav-item" data-section="signal">
+        <div class="nav-dot"></div> Signal Capture
+      </div>
+      <div class="nav-item" data-section="entropy">
+        <div class="nav-dot"></div> Data Quality Check
+      </div>
+      <div class="nav-item" data-section="prediction">
+        <div class="nav-dot"></div> AI Prediction
+      </div>
+
+      <div class="nav-section">FINANCE</div>
+      <div class="nav-item" data-section="tokenise">
+        <div class="nav-dot"></div> Tokenisation
+      </div>
+      <div class="nav-item" data-section="credit">
+        <div class="nav-dot"></div> Credit Engine
+      </div>
+
+      <div class="nav-section">INTELLIGENCE</div>
+      <div class="nav-item" data-section="twin">
+        <div class="nav-dot"></div> Digital Twin
+      </div>
+    </nav>
+
+    <div class="sidebar-status">
+      <div class="status-row">
+        <div class="pulse"></div>
+        <div class="status-label">SYSTEM LIVE</div>
+      </div>
+      <div class="status-time" id="clock">—</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="topbar-title">System Overview</span>
+        <span class="page-sub">Enabling farmers &amp; miners to access credit using tokenised assets</span>
+      </div>
+      <div class="topbar-right">
+        <span class="badge badge-green">NETWORK HEALTHY</span>
+        <span class="badge badge-cyan" id="epoch-badge">EPOCH 4471</span>
+        <span class="badge badge-amber">HARARE NODE</span>
+      </div>
+    </header>
+
+    <!-- =================== OVERVIEW =================== -->
+    <div class="content section active" id="section-overview">
+
+      <div style="background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.18);padding:10px 16px;border-radius:6px;font-size:12px;margin-bottom:14px;color:#7a8a9e;display:flex;align-items:center;gap:10px;">
+  <span style="color:#00d4aa;font-size:14px;">&#9654;</span>
+  <span><strong style="color:#e8edf3;font-weight:600;">Follow the guided flow:</strong> &nbsp;Signal Capture &rarr; Data Quality &rarr; AI Prediction &rarr; Tokenise &rarr; Get Credit</span>
+</div>
+<div class="pipeline">
+        <div class="pipeline-step active-step">
+          <div class="pipeline-step-label">01 · INPUT</div>
+          Signal Capture
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-step-label">02 · VALIDATE</div>
+          Entropy Engine
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-step-label">03 · ANALYSE</div>
+          AI Prediction
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-step-label">04 · MINT</div>
+          Tokenisation
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-step-label">05 · FINANCE</div>
+          Credit Engine
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-step-label">06 · MONITOR</div>
+          Digital Twin
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">ACTIVE MINERS</div>
+          <div class="kpi-value">2,841</div>
+          <div class="kpi-sub"><span class="kpi-up">+12.4%</span> vs last month</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">TOKENS MINTED</div>
+          <div class="kpi-value" id="ov-tokens">14,302</div>
+          <div class="kpi-sub"><span class="kpi-up">+8.1%</span> this week</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">CREDIT ISSUED (USD)</div>
+          <div class="kpi-value">$4.7M</div>
+          <div class="kpi-sub"><span class="kpi-up">+21%</span> QoQ</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">SIGNAL VALIDITY RATE</div>
+          <div class="kpi-value" id="ov-validity">94.2%</div>
+          <div class="kpi-sub">Data reliability validation</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">LITHIUM OUTPUT · WEEKLY</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartLithium" role="img" aria-label="Weekly lithium output in tonnes">Weekly lithium output data.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">AGRICULTURAL YIELD · NDVI</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartNDVI" role="img" aria-label="NDVI agricultural yield index">NDVI yield data.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">CREDIT FLOW · MONTHLY</div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="chartCredit" role="img" aria-label="Monthly credit flow in USD thousands">Credit flow data.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">SECTOR DISTRIBUTION</div>
+          <div style="display:flex;align-items:center;gap:20px">
+            <div class="chart-wrap" style="height:180px;width:180px;flex-shrink:0">
+              <canvas id="chartSector" role="img" aria-label="Sector distribution pie chart">Sector data.</canvas>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+                <span style="width:10px;height:10px;border-radius:2px;background:#00d4aa;flex-shrink:0"></span>
+                <span style="color:var(--text2)">Mining · 38%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+                <span style="width:10px;height:10px;border-radius:2px;background:#4a9eff;flex-shrink:0"></span>
+                <span style="color:var(--text2)">Agriculture · 31%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+                <span style="width:10px;height:10px;border-radius:2px;background:#f5a623;flex-shrink:0"></span>
+                <span style="color:var(--text2)">Tokenised Finance · 22%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+                <span style="width:10px;height:10px;border-radius:2px;background:#a29bfe;flex-shrink:0"></span>
+                <span style="color:var(--text2)">Other · 9%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== SIGNAL CAPTURE =================== -->
+    <div class="content section" id="section-signal">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">LIVE SIGNALS / HR</div>
+          <div class="kpi-value" id="sig-count">0</div>
+          <div class="kpi-sub">IoT + Satellite feed</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AVERAGE GRADE (g/t Li)</div>
+          <div class="kpi-value" id="sig-grade">—</div>
+          <div class="kpi-sub">Lithium assay stream</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">RAINFALL · MM/DAY</div>
+          <div class="kpi-value" id="sig-rain">—</div>
+          <div class="kpi-sub">Agricultural sensor net</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">LIVE SIGNAL FEED</div>
+          <div class="scroll-area" id="signal-feed" style="height:320px"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">SIGNAL VOLUME · LAST 24H</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartSignalVol" role="img" aria-label="Signal volume over last 24 hours">Signal volume data.</canvas>
+          </div>
+          <hr class="divider">
+          <div class="sec-title">SOURCE BREAKDOWN</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="rbar">
+              <div class="rbar-label">IoT Ground</div>
+              <div class="rbar-track"><div class="rbar-fill" style="width:68%;background:var(--cyan)"></div></div>
+              <div class="rbar-val">68%</div>
+            </div>
+            <div class="rbar">
+              <div class="rbar-label">Satellite</div>
+              <div class="rbar-track"><div class="rbar-fill" style="width:22%;background:var(--blue)"></div></div>
+              <div class="rbar-val">22%</div>
+            </div>
+            <div class="rbar">
+              <div class="rbar-label">Weather API</div>
+              <div class="rbar-track"><div class="rbar-fill" style="width:10%;background:var(--amber)"></div></div>
+              <div class="rbar-val">10%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== ENTROPY ENGINE =================== -->
+    <div class="content section" id="section-entropy">
+      <div class="card" style="margin-bottom:16px">
+        <div class="sec-title">DATA QUALITY CHECK <span title="Measures how reliable and consistent the incoming data is before it gets processed — using Shannon entropy analysis" style="cursor:help;color:var(--cyan);font-size:13px;margin-left:4px;">ⓘ</span></div>
+        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <div class="slider-row">
+              <div class="slider-label">Signal Amplitude</div>
+              <input type="range" min="0" max="100" value="72" id="amp-slider">
+              <div class="slider-val" id="amp-val">72</div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label">Sample Rate (kHz)</div>
+              <input type="range" min="1" max="100" value="44" id="rate-slider">
+              <div class="slider-val" id="rate-val">44</div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label">Noise Floor (dB)</div>
+              <input type="range" min="0" max="60" value="18" id="noise-slider">
+              <div class="slider-val" id="noise-val">18</div>
+            </div>
+            <button class="btn btn-cyan" style="margin-top:8px" onclick="validateSignal()">VALIDATE SIGNAL</button>
+          </div>
+          <div style="flex:1;min-width:240px">
+            <div class="kpi-label" style="margin-bottom:6px">SHANNON ENTROPY SCORE</div>
+            <div class="kpi-value" id="entropy-score" style="color:var(--cyan)">—</div>
+            <div class="entropy-bar"><div class="entropy-fill" id="entropy-bar-fill" style="width:0%;background:var(--cyan)"></div></div>
+            <div style="margin-top:12px" id="entropy-verdict"></div>
+            <div style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--text3)" id="entropy-confidence"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">RECENT VALIDATIONS</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>TIMESTAMP</th>
+              <th>SOURCE</th>
+              <th>ENTROPY</th>
+              <th>CONFIDENCE</th>
+              <th>VERDICT</th>
+            </tr>
+          </thead>
+          <tbody id="validation-log">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- =================== AI PREDICTION =================== -->
+    <div class="content section" id="section-prediction">
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">PREDICTION PARAMETERS</div>
+          <div class="slider-row">
+            <div class="slider-label">Ore Quality (%)</div>
+            <input type="range" min="20" max="95" value="68" id="quality-slider" oninput="updatePrediction()">
+            <div class="slider-val" id="quality-val">68%</div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">Depth (m)</div>
+            <input type="range" min="10" max="500" value="180" id="depth-slider" oninput="updatePrediction()">
+            <div class="slider-val" id="depth-val">180m</div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">Moisture Index</div>
+            <input type="range" min="0" max="100" value="55" id="moisture-slider" oninput="updatePrediction()">
+            <div class="slider-val" id="moisture-val">55</div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">Seismic Stability</div>
+            <input type="range" min="0" max="10" value="8" id="seismic-slider" oninput="updatePrediction()">
+            <div class="slider-val" id="seismic-val">8.0</div>
+          </div>
+          <hr class="divider">
+          <div class="kpi-label">MODEL</div>
+          <div style="font-size:12px;color:var(--text2)">BTCS-Predict v2.4 · Gaussian ensemble · 512-epoch</div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">YIELD PREDICTION OUTPUT</div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div>
+              <div class="kpi-label">PREDICTED YIELD</div>
+              <div class="kpi-value" id="pred-yield" style="color:var(--cyan)">—</div>
+              <div class="kpi-sub" id="pred-unit">tonnes / quarter</div>
+            </div>
+            <div>
+              <div class="kpi-label">CONFIDENCE INTERVAL</div>
+              <div class="kpi-value" id="pred-ci" style="font-size:17px">—</div>
+              <div class="kpi-sub">95% CI bounds</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:14px">
+            <div class="kpi-label" style="margin:0;align-self:center">RISK BAND</div>
+            <span class="badge" id="risk-badge" style="font-size:11px">—</span>
+          </div>
+          <div class="chart-wrap" style="height:170px">
+            <canvas id="chartPrediction" role="img" aria-label="Yield prediction distribution curve">Prediction distribution.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">PREDICTION HISTORY · LAST 12 QUARTERS</div>
+        <div class="chart-wrap" style="height:180px">
+          <canvas id="chartPredHistory" role="img" aria-label="Historical prediction accuracy">Prediction history data.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== TOKENISATION =================== -->
+    <div class="content section" id="section-tokenise">
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="sec-title">MINT NEW TOKEN</div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">
+            <div>
+              <div class="kpi-label" style="margin-bottom:4px">ASSET TYPE</div>
+              <select id="tok-asset" style="width:100%;background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:9px 12px;border-radius:var(--r);font-family:var(--font-sans);font-size:13px;outline:none">
+                <option>Lithium Ore Reserve</option>
+                <option>Agricultural Land (Ha)</option>
+                <option>Crop Yield Futures</option>
+                <option>Mining Equipment</option>
+                <option>Water Rights</option>
+              </select>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Volume / Quantity</div>
+              <input type="range" min="50" max="2000" value="340" id="tok-volume-slider" oninput="updateTokenPreview()">
+              <div class="slider-val" id="tok-volume-val">340</div>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Confidence Score</div>
+              <input type="range" min="60" max="99" value="87" id="tok-confidence-slider" oninput="updateTokenPreview()">
+              <div class="slider-val" id="tok-confidence-val">87%</div>
+            </div>
+          </div>
+
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px">
+            <div class="kpi-label" style="margin-bottom:8px">TOKEN PREVIEW</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:4px">ASSET</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:10px" id="tok-preview-asset">340t · Lithium Ore Reserve</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">EST. VALUE</div>
+                <div style="font-size:13px;color:var(--cyan);font-weight:700" id="tok-preview-value">$2,040,000</div>
+              </div>
+              <div>
+                <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">CONFIDENCE</div>
+                <div style="font-size:13px;color:var(--text);font-weight:700" id="tok-preview-conf">87%</div>
+              </div>
+              <div>
+                <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">COLLATERAL RATIO</div>
+                <div style="font-size:13px;color:var(--amber);font-weight:700">1:0.75</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-cyan" onclick="mintToken()">MINT TOKEN</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">REGISTRY STATS</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div class="kpi-label">TOTAL MINTED</div>
+              <div class="kpi-value" id="tok-total">14,302</div>
+            </div>
+            <div>
+              <div class="kpi-label">TOTAL VALUE (USD)</div>
+              <div class="kpi-value" style="font-size:18px" id="tok-value">$84.7M</div>
+            </div>
+            <div>
+              <div class="kpi-label">AVG CONFIDENCE</div>
+              <div class="kpi-value" style="font-size:18px">88.4%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">TOKEN REGISTRY · RECENT</div>
+        <div class="scroll-area" id="token-registry" style="height:280px"></div>
+      </div>
+    </div>
+
+    <!-- =================== CREDIT ENGINE =================== -->
+    <div class="content section" id="section-credit">
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">LOAN APPLICATION</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div class="kpi-label" style="margin-bottom:6px">APPLICANT TYPE</div>
+              <select id="cr-type" style="width:100%;background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:9px 12px;border-radius:var(--r);font-family:var(--font-sans);font-size:13px;outline:none">
+                <option>Small-scale Farmer</option>
+                <option>Mining Co-operative</option>
+                <option>Agro-processing SME</option>
+                <option>Rural Community Group</option>
+              </select>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Loan Amount (USD)</div>
+              <input type="range" min="500" max="50000" step="500" value="12000" id="cr-amount-slider" oninput="updateCredit()">
+              <div class="slider-val" id="cr-amount-val">$12,000</div>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Token Collateral</div>
+              <input type="range" min="1" max="20" value="6" id="cr-collateral-slider" oninput="updateCredit()">
+              <div class="slider-val" id="cr-collateral-val">6</div>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Predicted Yield Score</div>
+              <input type="range" min="20" max="100" value="76" id="cr-yield-slider" oninput="updateCredit()">
+              <div class="slider-val" id="cr-yield-val">76</div>
+            </div>
+            <div class="slider-row" style="margin:0">
+              <div class="slider-label">Credit History</div>
+              <input type="range" min="0" max="100" value="65" id="cr-history-slider" oninput="updateCredit()">
+              <div class="slider-val" id="cr-history-val">65</div>
+            </div>
+            <button class="btn btn-cyan" onclick="applyCredit()">EVALUATE APPLICATION</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">RISK ANALYSIS</div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:12px;color:var(--text2)">Collateral Coverage</span>
+                <span class="mono" style="font-size:12px" id="cr-cov">—</span>
+              </div>
+              <div class="entropy-bar"><div class="entropy-fill" id="cr-cov-bar" style="width:0%;background:var(--green)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:12px;color:var(--text2)">Yield Confidence</span>
+                <span class="mono" style="font-size:12px" id="cr-yconf">—</span>
+              </div>
+              <div class="entropy-bar"><div class="entropy-fill" id="cr-yconf-bar" style="width:0%;background:var(--cyan)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:12px;color:var(--text2)">Credit History</span>
+                <span class="mono" style="font-size:12px" id="cr-hist-disp">—</span>
+              </div>
+              <div class="entropy-bar"><div class="entropy-fill" id="cr-hist-bar" style="width:0%;background:var(--blue)"></div></div>
+            </div>
+          </div>
+
+          <div id="credit-result-area"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">LOAN BOOK · RECENT DECISIONS</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>ID</th><th>TYPE</th><th>AMOUNT</th><th>RISK SCORE</th><th>STATUS</th><th>DATE</th></tr>
+          </thead>
+          <tbody id="loan-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- =================== DIGITAL TWIN =================== -->
+    <div class="content section" id="section-twin">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">GDP CONTRIBUTION (USD)</div>
+          <div class="kpi-value">$1.24B</div>
+          <div class="kpi-sub"><span class="kpi-up">+8.7%</span> YoY (BTCS-linked)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">FINANCIAL INCLUSION</div>
+          <div class="kpi-value">67.4%</div>
+          <div class="kpi-sub"><span class="kpi-up">+14.1pp</span> since deployment</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">ACTIVE PROVINCES</div>
+          <div class="kpi-value">8 / 10</div>
+          <div class="kpi-sub">2 in pilot phase</div>
+        </div>
+      </div>
+
+      <div class="grid-1-2">
+        <div>
+          <div class="sec-title">REGIONAL NODES</div>
+          <div id="region-cards"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">SYSTEM INTELLIGENCE FLOW</div>
+          <div class="chart-wrap" style="height:280px">
+            <canvas id="chartTwinFlow" role="img" aria-label="Digital twin system flow metrics">System flow data.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+function closeOnboarding() {
+  const el = document.getElementById('onboarding');
+  el.style.opacity = '0';
+  el.style.transition = 'opacity 0.4s';
+  setTimeout(() => el.style.display = 'none', 400);
+}
+
+// ── NAVIGATION ──
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    item.classList.add('active');
+    const sec = item.dataset.section;
+    document.getElementById('section-' + sec).classList.add('active');
+    const titles = {
+      overview: 'System Overview', signal: 'Signal Capture',
+      entropy: 'Entropy Engine', prediction: 'AI Prediction',
+      tokenise: 'Tokenisation Engine', credit: 'Credit Engine', twin: 'Digital Twin'
+    };
+    document.getElementById('topbar-title').textContent = titles[sec] || sec;
+  });
+});
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB') + ' UTC+2 · HARARE';
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ── EPOCH counter ──
+let epoch = 4471;
+setInterval(() => {
+  epoch++;
+  document.getElementById('epoch-badge').textContent = 'EPOCH ' + epoch;
+}, 8000);
+
+// ── OVERVIEW CHARTS ──
+const chartColors = { cyan: '#00d4aa', blue: '#4a9eff', amber: '#f5a623', purple: '#a29bfe', red: '#ff4757', green: '#2ed573' };
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+};
+const gridColor = 'rgba(255,255,255,0.05)';
+const tickColor = '#4a5568';
+
+function darkScales(yLabel) {
+  return {
+    x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 10 } } },
+    y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 10 } },
+         title: { display: !!yLabel, text: yLabel, color: tickColor, font: { size: 10, family: 'Space Mono' } } }
+  };
+}
+
+const weeks = ['W1','W2','W3','W4','W5','W6','W7','W8'];
+new Chart(document.getElementById('chartLithium'), {
+  type: 'bar',
+  data: { labels: weeks, datasets: [{
+    data: [312,289,345,401,388,422,367,445],
+    backgroundColor: 'rgba(0,212,170,0.25)',
+    borderColor: chartColors.cyan, borderWidth: 1.5, borderRadius: 3
+  }]},
+  options: { ...chartDefaults, scales: darkScales('tonnes') }
+});
+
+new Chart(document.getElementById('chartNDVI'), {
+  type: 'line',
+  data: { labels: weeks, datasets: [{
+    data: [0.62,0.65,0.58,0.71,0.74,0.69,0.78,0.81],
+    borderColor: chartColors.blue, borderWidth: 2,
+    pointBackgroundColor: chartColors.blue, pointRadius: 3,
+    fill: true, backgroundColor: 'rgba(74,158,255,0.08)', tension: 0.4
+  }]},
+  options: { ...chartDefaults, scales: darkScales('NDVI') }
+});
+
+const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+new Chart(document.getElementById('chartCredit'), {
+  type: 'bar',
+  data: { labels: months, datasets: [{
+    data: [580000,720000,650000,890000,1050000,1200000],
+    backgroundColor: 'rgba(162,155,254,0.25)',
+    borderColor: chartColors.purple, borderWidth: 1.5, borderRadius: 3
+  }]},
+  options: { ...chartDefaults, scales: {
+    x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 10 } } },
+    y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 10 }, callback: v => '$' + (v/1000).toFixed(0) + 'k' } }
+  }}
+});
+
+new Chart(document.getElementById('chartSector'), {
+  type: 'doughnut',
+  data: { labels: ['Mining','Agriculture','Finance','Other'], datasets: [{
+    data: [38,31,22,9],
+    backgroundColor: [chartColors.cyan, chartColors.blue, chartColors.amber, chartColors.purple],
+    borderWidth: 0, hoverBorderWidth: 2, hoverBorderColor: '#fff',
+  }]},
+  options: { ...chartDefaults, cutout: '68%' }
+});
+
+// ── SIGNAL FEED ──
+const signalSources = ['IoT-MIN-001','IoT-AGR-044','SAT-SEN-ZWE','IoT-MIN-012','WTHR-BUL-07','SAT-SEN-ZWE','IoT-AGR-091'];
+const signalTypes = ['GRADE:','NDVI:','MOISTURE:','TONNAGE:','RAINFALL:','TEMP:'];
+let sigCount = 0;
+
+function addSignalRow() {
+  const src = signalSources[Math.floor(Math.random() * signalSources.length)];
+  const type = signalTypes[Math.floor(Math.random() * signalTypes.length)];
+  const val = (Math.random() * 100).toFixed(3);
+  const status = Math.random() > 0.08 ? 'PASS' : 'FAIL';
+  const now = new Date();
+  const ts = now.toTimeString().slice(0,8);
+  const feed = document.getElementById('signal-feed');
+  if (feed) {
+    const row = document.createElement('div');
+    row.className = 'feed-row';
+    row.innerHTML = `<div class="feed-time">${ts}</div><div class="feed-source">${src}</div><div class="feed-val">${type} ${val}</div><div class="feed-status"><span class="badge ${status === 'PASS' ? 'badge-green' : 'badge-red'}" style="font-size:9px">${status}</span></div>`;
+    feed.insertBefore(row, feed.firstChild);
+    if (feed.children.length > 40) feed.removeChild(feed.lastChild);
+    sigCount++;
+    const el = document.getElementById('sig-count');
+    if (el) el.textContent = sigCount;
+    const gradeEl = document.getElementById('sig-grade');
+    if (gradeEl) gradeEl.textContent = (Math.random() * 3 + 1.5).toFixed(2);
+    const rainEl = document.getElementById('sig-rain');
+    if (rainEl) rainEl.textContent = (Math.random() * 8 + 2).toFixed(1);
+  }
+}
+setInterval(addSignalRow, 900);
+
+// signal volume chart
+const hourLabels = Array.from({length:24}, (_,i) => i + ':00');
+new Chart(document.getElementById('chartSignalVol'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{
+    data: Array.from({length:24}, () => Math.floor(Math.random()*400 + 100)),
+    borderColor: chartColors.cyan, borderWidth: 1.5,
+    fill: true, backgroundColor: 'rgba(0,212,170,0.07)', tension: 0.3, pointRadius: 0
+  }]},
+  options: { ...chartDefaults, scales: {
+    x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 }, maxTicksLimit: 8 } },
+    y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } } }
+  }}
+});
+
+// ── ENTROPY ENGINE ──
+const validationLog = [];
+function validateSignal() {
+  const amp = +document.getElementById('amp-slider').value;
+  const rate = +document.getElementById('rate-slider').value;
+  const noise = +document.getElementById('noise-slider').value;
+  const rawEntropy = (amp / 100 * 0.4 + rate / 100 * 0.4 - noise / 60 * 0.2 + Math.random() * 0.15);
+  const entropy = Math.max(0, Math.min(1, rawEntropy));
+  const pct = (entropy * 100).toFixed(1);
+  const confidence = Math.max(40, Math.min(99, (entropy * 80 + 15 + Math.random() * 10))).toFixed(1);
+  const verdict = entropy > 0.65 ? 'VALID' : entropy > 0.4 ? 'MARGINAL' : 'REJECTED';
+
+  document.getElementById('entropy-score').textContent = pct + '%';
+  const bar = document.getElementById('entropy-bar-fill');
+  bar.style.width = pct + '%';
+  bar.style.background = verdict === 'VALID' ? '#2ed573' : verdict === 'MARGINAL' ? '#f5a623' : '#ff4757';
+
+  const verdictEl = document.getElementById('entropy-verdict');
+  const cls = verdict === 'VALID' ? 'valid-ok' : verdict === 'MARGINAL' ? 'valid-warn' : 'valid-fail';
+  const vcol = verdict === 'VALID' ? '#2ed573' : verdict === 'MARGINAL' ? '#f5a623' : '#ff4757';
+  verdictEl.innerHTML = `<div class="valid-signal ${cls}"><span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:${vcol}">${verdict}</span><span style="font-size:12px;color:var(--text2);margin-left:8px">Signal ${verdict === 'VALID' ? 'accepted for processing' : verdict === 'MARGINAL' ? 'flagged for review' : 'discarded — below threshold'}</span></div>`;
+  document.getElementById('entropy-confidence').textContent = 'CONFIDENCE: ' + confidence + '%';
+
+  const now = new Date().toTimeString().slice(0,8);
+  const srcs = ['IoT-MIN-001','SAT-ZWE-07','IoT-AGR-044'];
+  const src = srcs[Math.floor(Math.random() * srcs.length)];
+  validationLog.unshift({ ts: now, src, entropy: pct + '%', confidence: confidence + '%', verdict });
+  if (validationLog.length > 12) validationLog.pop();
+  renderValidationLog();
+}
+
+function renderValidationLog() {
+  const tbody = document.getElementById('validation-log');
+  if (!tbody) return;
+  tbody.innerHTML = validationLog.map(r => {
+    const vcol = r.verdict === 'VALID' ? 'badge-green' : r.verdict === 'MARGINAL' ? 'badge-amber' : 'badge-red';
+    return `<tr>
+      <td class="mono">${r.ts}</td><td style="color:var(--cyan)">${r.src}</td>
+      <td class="mono">${r.entropy}</td><td class="mono">${r.confidence}</td>
+      <td><span class="badge ${vcol}" style="font-size:9px">${r.verdict}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+['amp-slider','rate-slider','noise-slider'].forEach(id => {
+  const el = document.getElementById(id);
+  const out = id.replace('-slider', '-val');
+  el.addEventListener('input', () => { document.getElementById(out).textContent = el.value; });
+});
+
+// ── PREDICTION ──
+let predChart = null;
+function updatePrediction() {
+  const q = +document.getElementById('quality-slider').value;
+  const d = +document.getElementById('depth-slider').value;
+  const m = +document.getElementById('moisture-slider').value;
+  const s = +document.getElementById('seismic-slider').value;
+
+  document.getElementById('quality-val').textContent = q + '%';
+  document.getElementById('depth-val').textContent = d + 'm';
+  document.getElementById('moisture-val').textContent = m;
+  document.getElementById('seismic-val').textContent = s.toFixed(1);
+
+  const baseYield = (q / 100 * 800 + (500 - d) / 500 * 200 + m / 100 * 100 + s / 10 * 150);
+  const noise = baseYield * 0.08;
+  const ciLow = Math.round(baseYield - noise * 1.96);
+  const ciHigh = Math.round(baseYield + noise * 1.96);
+  const risk = q > 75 && s > 7 ? 'LOW' : q > 55 ? 'MODERATE' : 'HIGH';
+
+  document.getElementById('pred-yield').textContent = Math.round(baseYield);
+  document.getElementById('pred-ci').textContent = ciLow + ' – ' + ciHigh;
+  const rb = document.getElementById('risk-badge');
+  const rmap = { LOW: 'badge-green', MODERATE: 'badge-amber', HIGH: 'badge-red' };
+  rb.className = 'badge ' + rmap[risk];
+  rb.textContent = risk + ' RISK';
+
+  // distribution curve data
+  const mean = baseYield;
+  const std = noise;
+  const pts = [];
+  for (let x = mean - 3.5 * std; x <= mean + 3.5 * std; x += std / 5) {
+    const y = Math.exp(-0.5 * ((x - mean) / std) ** 2) / (std * Math.sqrt(2 * Math.PI));
+    pts.push({ x: Math.round(x), y: parseFloat(y.toFixed(6)) });
+  }
+
+  if (predChart) {
+    predChart.data.datasets[0].data = pts.map(p => ({ x: p.x, y: p.y }));
+    predChart.update('none');
+  } else {
+    predChart = new Chart(document.getElementById('chartPrediction'), {
+      type: 'scatter',
+      data: { datasets: [{
+        data: pts.map(p => ({ x: p.x, y: p.y })),
+        borderColor: chartColors.cyan, showLine: true, borderWidth: 2,
+        pointRadius: 0, fill: true, backgroundColor: 'rgba(0,212,170,0.1)'
+      }]},
+      options: { ...chartDefaults, scales: {
+        x: { type: 'linear', grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } } },
+        y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } } }
+      }}
+    });
+  }
+}
+updatePrediction();
+
+// prediction history
+const qtrLabels = ['Q1\'23','Q2\'23','Q3\'23','Q4\'23','Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25'];
+new Chart(document.getElementById('chartPredHistory'), {
+  type: 'line',
+  data: { labels: qtrLabels, datasets: [
+    { label: 'Predicted', data: [310,340,298,380,410,395,430,460,420,480,510,540], borderColor: chartColors.cyan, borderWidth: 2, pointRadius: 3, pointBackgroundColor: chartColors.cyan, tension: 0.4 },
+    { label: 'Actual', data: [305,328,310,392,398,401,445,452,435,471,null,null], borderColor: chartColors.amber, borderWidth: 2, borderDash: [4,3], pointRadius: 3, pointBackgroundColor: chartColors.amber, tension: 0.4 }
+  ]},
+  options: { ...chartDefaults, scales: darkScales('tonnes'), plugins: { legend: { display: false } } }
+});
+
+// ── TOKENISATION ──
+const tokenRegistry = [];
+let tokTotal = 14302;
+let tokValue = 84700000;
+
+function updateTokenPreview() {
+  const vol = +document.getElementById('tok-volume-slider').value;
+  const conf = +document.getElementById('tok-confidence-slider').value;
+  const asset = document.getElementById('tok-asset').value;
+  const pricePerUnit = asset.includes('Lithium') ? 6000 : asset.includes('Land') ? 1200 : asset.includes('Crop') ? 850 : asset.includes('Equipment') ? 3200 : 400;
+  const estValue = vol * pricePerUnit;
+  document.getElementById('tok-volume-val').textContent = vol;
+  document.getElementById('tok-confidence-val').textContent = conf + '%';
+  document.getElementById('tok-preview-asset').textContent = vol + ' · ' + asset;
+  document.getElementById('tok-preview-value').textContent = '$' + estValue.toLocaleString();
+  document.getElementById('tok-preview-conf').textContent = conf + '%';
+}
+document.getElementById('tok-asset').addEventListener('change', updateTokenPreview);
+updateTokenPreview();
+
+function mintToken() {
+  const vol = +document.getElementById('tok-volume-slider').value;
+  const conf = +document.getElementById('tok-confidence-slider').value;
+  const asset = document.getElementById('tok-asset').value;
+  const pricePerUnit = asset.includes('Lithium') ? 6000 : asset.includes('Land') ? 1200 : 850;
+  const tokenId = 'ZWE-' + (Math.random().toString(36).substr(2,8).toUpperCase());
+  const val = vol * pricePerUnit;
+  tokTotal++;
+  tokValue += val;
+  document.getElementById('tok-total').textContent = tokTotal.toLocaleString();
+  document.getElementById('tok-value').textContent = '$' + (tokValue / 1e6).toFixed(1) + 'M';
+  document.getElementById('ov-tokens').textContent = tokTotal.toLocaleString();
+
+  const now = new Date().toLocaleDateString('en-GB');
+  tokenRegistry.unshift({ id: tokenId, asset, vol, conf, val, date: now });
+  renderTokenRegistry();
+}
+
+function renderTokenRegistry() {
+  const el = document.getElementById('token-registry');
+  if (!el) return;
+  el.innerHTML = tokenRegistry.slice(0, 20).map(t => `
+    <div class="token-card">
+      <div class="token-id">${t.id}</div>
+      <div class="token-asset">${t.vol} · ${t.asset}</div>
+      <div class="token-meta">
+        <div class="token-field"><div class="token-field-label">VALUE</div><div class="token-field-val" style="color:var(--cyan)">$${t.val.toLocaleString()}</div></div>
+        <div class="token-field"><div class="token-field-label">CONFIDENCE</div><div class="token-field-val">${t.conf}%</div></div>
+        <div class="token-field"><div class="token-field-label">MINTED</div><div class="token-field-val">${t.date}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// pre-populate registry
+const seedAssets = ['Lithium Ore Reserve','Agricultural Land (Ha)','Crop Yield Futures','Lithium Ore Reserve','Water Rights'];
+for (let i = 0; i < 8; i++) {
+  const a = seedAssets[i % seedAssets.length];
+  const v = Math.floor(Math.random() * 800 + 100);
+  const c = Math.floor(Math.random() * 25 + 72);
+  const p = a.includes('Lithium') ? 6000 : a.includes('Land') ? 1200 : 850;
+  const d = new Date(Date.now() - i * 86400000 * 3).toLocaleDateString('en-GB');
+  tokenRegistry.push({ id: 'ZWE-' + (Math.random().toString(36).substr(2,8).toUpperCase()), asset: a, vol: v, conf: c, val: v * p, date: d });
+}
+renderTokenRegistry();
+
+// ── CREDIT ENGINE ──
+const loanBook = [];
+function updateCredit() {
+  const amount = +document.getElementById('cr-amount-slider').value;
+  const collateral = +document.getElementById('cr-collateral-slider').value;
+  const yieldScore = +document.getElementById('cr-yield-slider').value;
+  const history = +document.getElementById('cr-history-slider').value;
+
+  document.getElementById('cr-amount-val').textContent = '$' + amount.toLocaleString();
+  document.getElementById('cr-collateral-val').textContent = collateral;
+  document.getElementById('cr-yield-val').textContent = yieldScore;
+  document.getElementById('cr-history-val').textContent = history;
+
+  const tokVal = collateral * 6000;
+  const cov = Math.min(100, (tokVal / amount * 100)).toFixed(0);
+  document.getElementById('cr-cov').textContent = cov + '%';
+  document.getElementById('cr-cov-bar').style.width = Math.min(100, +cov) + '%';
+  document.getElementById('cr-yconf').textContent = yieldScore + '%';
+  document.getElementById('cr-yconf-bar').style.width = yieldScore + '%';
+  document.getElementById('cr-hist-disp').textContent = history + '%';
+  document.getElementById('cr-hist-bar').style.width = history + '%';
+}
+updateCredit();
+
+function applyCredit() {
+  const amount = +document.getElementById('cr-amount-slider').value;
+  const collateral = +document.getElementById('cr-collateral-slider').value;
+  const yieldScore = +document.getElementById('cr-yield-slider').value;
+  const history = +document.getElementById('cr-history-slider').value;
+  const type = document.getElementById('cr-type').value;
+  const score = (collateral * 500 / amount * 40 + yieldScore * 0.35 + history * 0.25);
+  const approved = score > 35;
+  const riskScore = Math.max(10, Math.min(95, Math.round(score))).toFixed(0);
+  const maxLoan = approved ? Math.round(Math.min(amount, collateral * 4500)) : 0;
+
+  const area = document.getElementById('credit-result-area');
+  area.innerHTML = `<div class="credit-result ${approved ? 'approved' : 'rejected'}">
+    <div class="result-verdict">${approved ? 'APPROVED' : 'REJECTED'}</div>
+    <div class="result-detail">${approved ? 'Max loan: $' + maxLoan.toLocaleString() + ' · Rate: ' + (12 - score * 0.08).toFixed(1) + '% p.a.' : 'Insufficient collateral or credit score · Improve token holdings'}</div>
+    <div style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--text3)">RISK SCORE: ${riskScore} / 100</div>
+  </div>`;
+
+  const now = new Date().toLocaleDateString('en-GB');
+  const loanId = 'LN-' + Math.floor(Math.random() * 90000 + 10000);
+  const vcol = approved ? 'badge-green' : 'badge-red';
+  loanBook.unshift({ id: loanId, type, amount, riskScore, status: approved ? 'APPROVED' : 'REJECTED', date: now, vcol });
+  renderLoanBook();
+}
+
+function renderLoanBook() {
+  const tbody = document.getElementById('loan-table');
+  if (!tbody) return;
+  tbody.innerHTML = loanBook.slice(0, 10).map(r => `<tr>
+    <td class="mono" style="color:var(--cyan)">${r.id}</td>
+    <td style="color:var(--text2)">${r.type}</td>
+    <td class="mono">$${r.amount.toLocaleString()}</td>
+    <td class="mono">${r.riskScore}</td>
+    <td><span class="badge ${r.vcol}" style="font-size:9px">${r.status}</span></td>
+    <td style="color:var(--text3)">${r.date}</td>
+  </tr>`).join('');
+}
+
+// seed loan book
+const loanSeeds = ['Small-scale Farmer','Mining Co-operative','Agro-processing SME'];
+for (let i = 0; i < 6; i++) {
+  const am = Math.floor(Math.random() * 20000 + 2000);
+  const rs = Math.floor(Math.random() * 60 + 30);
+  const ap = rs > 50;
+  const d = new Date(Date.now() - i * 86400000 * 2).toLocaleDateString('en-GB');
+  loanBook.push({ id: 'LN-' + Math.floor(Math.random() * 90000 + 10000), type: loanSeeds[i % 3], amount: am, riskScore: rs, status: ap ? 'APPROVED' : 'REJECTED', date: d, vcol: ap ? 'badge-green' : 'badge-red' });
+}
+renderLoanBook();
+
+// ── DIGITAL TWIN ──
+const regions = [
+  { name: 'Harare Metro', lithium: 82, yield: 74, credit: 91 },
+  { name: 'Matabeleland', lithium: 71, yield: 58, credit: 67 },
+  { name: 'Midlands', lithium: 88, yield: 65, credit: 72 },
+  { name: 'Masvingo', lithium: 54, yield: 81, credit: 60 },
+  { name: 'Manicaland', lithium: 63, yield: 89, credit: 55 },
+  { name: 'Mashonaland', lithium: 79, yield: 77, credit: 83 },
+];
+
+function renderRegions() {
+  const el = document.getElementById('region-cards');
+  if (!el) return;
+  el.innerHTML = regions.map(r => `
+    <div class="region-card">
+      <div class="region-name">${r.name}</div>
+      <div class="region-bars">
+        <div class="rbar">
+          <div class="rbar-label">Lithium</div>
+          <div class="rbar-track"><div class="rbar-fill" style="width:${r.lithium}%;background:var(--cyan)"></div></div>
+          <div class="rbar-val">${r.lithium}%</div>
+        </div>
+        <div class="rbar">
+          <div class="rbar-label">Agr. Yield</div>
+          <div class="rbar-track"><div class="rbar-fill" style="width:${r.yield}%;background:var(--blue)"></div></div>
+          <div class="rbar-val">${r.yield}%</div>
+        </div>
+        <div class="rbar">
+          <div class="rbar-label">Credit Flow</div>
+          <div class="rbar-track"><div class="rbar-fill" style="width:${r.credit}%;background:var(--amber)"></div></div>
+          <div class="rbar-val">${r.credit}%</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderRegions();
+
+const twinLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+new Chart(document.getElementById('chartTwinFlow'), {
+  type: 'line',
+  data: { labels: twinLabels, datasets: [
+    { label: 'Signals', data: [12400,14800,13200,16900,18200,17600,19400,21000,20400,22800,24100,25600], borderColor: chartColors.cyan, borderWidth: 2, fill: false, tension: 0.4, pointRadius: 2 },
+    { label: 'Tokens', data: [820,960,890,1140,1280,1190,1380,1510,1470,1640,1780,1900], borderColor: chartColors.amber, borderWidth: 2, fill: false, tension: 0.4, pointRadius: 2, yAxisID: 'y2' },
+    { label: 'Credit ($k)', data: [280,340,310,420,510,480,560,630,600,710,770,840], borderColor: chartColors.purple, borderWidth: 2, fill: false, tension: 0.4, pointRadius: 2, yAxisID: 'y2' }
+  ]},
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } }, position: 'left' },
+      y2: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Space Mono', size: 9 } }, position: 'right' }
+    }
+  }
+});
+
+// ── KPI live updates ──
+setInterval(() => {
+  const el = document.getElementById('ov-validity');
+  if (el) { el.textContent = (93 + Math.random() * 3).toFixed(1) + '%'; }
+}, 5000);
+</script>
+</body>
+</html>
